@@ -75,8 +75,14 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
     res.json(rows);
   });
 
+  // Returns the lead only if this user is allowed to see it.
+    function findVisibleLead(user, id) {
+      const scope = leadScope(user);
+      return db.prepare(`SELECT * FROM leads WHERE leads.id = ? AND (${scope.where})`).get(Number(id), ...scope.params);
+    }
+
   app.get('/api/leads/:id', requireUser, (req, res) => {
-    const lead = db.prepare('SELECT * FROM leads WHERE id = ?').get(Number(req.params.id));
+    const lead = findVisibleLead(req.user, req.params.id);
     if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
     const notes = db
