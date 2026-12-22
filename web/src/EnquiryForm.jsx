@@ -20,7 +20,10 @@ export default function EnquiryForm() {
       setSubmissionId(crypto.randomUUID());
     } catch (err) {
       setStatus(err.message);
-    }
+      const [sending, setSending] = useState(false);   // with the other state
+      setSending(true);     
+    } finally { setSending(false); }                 
+      <button type="submit" disabled={sending}>Send</button>
   }
 
   return (
